@@ -13,7 +13,7 @@ def load_data(file_path: str) -> pd.DataFrame:
     Load CSV or Excel into DataFrame, with file existence and format checks.
     """
     if not os.path.exists(file_path):
-        logger.error(f"File not found: {file_path}")
+        logger.error(f"File not found: {file_path}") 
         raise FileNotFoundError(f"File not found: '{file_path}'")
 
     ext = os.path.splitext(file_path)[1].lower()

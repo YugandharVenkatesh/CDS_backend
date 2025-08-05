@@ -1,0 +1,40 @@
+[
+  {
+    "file_id":"b01a4de5-c5d6-441d-92fe-9d1f9e15fb6c",
+    "original_filename":"automobile_dataset.csv",
+    "stored_filename":"b01a4de5-c5d6-441d-92fe-9d1f9e15fb6c_automobile_dataset.csv",
+    "file_path":"uploads\\b01a4de5-c5d6-441d-92fe-9d1f9e15fb6c_automobile_dataset.csv",
+    "file_size":25925,
+    "columns":[
+      "price",
+      "highway-mpg",
+      "city-mpg",
+      "peak-rpm",
+      "horsepower",
+      "compression-ratio",
+      "stroke",
+      "bore",
+      "fuel-system",
+      "engine-size",
+      "num-of-cylinders",
+      "engine-type",
+      "curb-weight",
+      "height",
+      "width",
+      "length",
+      "wheel-base",
+      "engine-location",
+      "drive-wheels",
+      "body-style",
+      "num-of-doors",
+      "aspiration",
+      "fuel-type",
+      "make",
+      "normalized-losses",
+      "symboling"
+    ],
+    "rows":205,
+    "description":"Uploaded via React UI",
+    "upload_timestamp":"2025-08-05T12:45:04.529857"
+  }
+]

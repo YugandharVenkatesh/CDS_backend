@@ -1,0 +1,1128 @@
+{
+  "success": true,
+  "errors": [],
+  "analysis": {
+    "dataset_overview": {
+      "num_rows": 205,
+      "num_columns": 26,
+      "column_names": [
+        "price",
+        "highway-mpg",
+        "city-mpg",
+        "peak-rpm",
+        "horsepower",
+        "compression-ratio",
+        "stroke",
+        "bore",
+        "fuel-system",
+        "engine-size",
+        "num-of-cylinders",
+        "engine-type",
+        "curb-weight",
+        "height",
+        "width",
+        "length",
+        "wheel-base",
+        "engine-location",
+        "drive-wheels",
+        "body-style",
+        "num-of-doors",
+        "aspiration",
+        "fuel-type",
+        "make",
+        "normalized-losses",
+        "symboling"
+      ],
+      "data_types": {
+        "price": "float64",
+        "highway-mpg": "int64",
+        "city-mpg": "int64",
+        "peak-rpm": "float64",
+        "horsepower": "float64",
+        "compression-ratio": "float64",
+        "stroke": "float64",
+        "bore": "float64",
+        "fuel-system": "object",
+        "engine-size": "int64",
+        "num-of-cylinders": "int64",
+        "engine-type": "object",
+        "curb-weight": "int64",
+        "height": "float64",
+        "width": "float64",
+        "length": "float64",
+        "wheel-base": "float64",
+        "engine-location": "object",
+        "drive-wheels": "object",
+        "body-style": "object",
+        "num-of-doors": "float64",
+        "aspiration": "object",
+        "fuel-type": "object",
+        "make": "object",
+        "normalized-losses": "float64",
+        "symboling": "int64"
+      },
+      "memory_usage_mb": 0.12422370910644531
+    },
+    "data_quality": {
+      "missing_values": {
+        "price": 4,
+        "highway-mpg": 0,
+        "city-mpg": 0,
+        "peak-rpm": 2,
+        "horsepower": 2,
+        "compression-ratio": 0,
+        "stroke": 4,
+        "bore": 4,
+        "fuel-system": 0,
+        "engine-size": 0,
+        "num-of-cylinders": 0,
+        "engine-type": 0,
+        "curb-weight": 0,
+        "height": 0,
+        "width": 0,
+        "length": 0,
+        "wheel-base": 0,
+        "engine-location": 0,
+        "drive-wheels": 0,
+        "body-style": 0,
+        "num-of-doors": 2,
+        "aspiration": 0,
+        "fuel-type": 0,
+        "make": 0,
+        "normalized-losses": 41,
+        "symboling": 0
+      },
+      "missing_value_percentage": {
+        "price": 1.95,
+        "highway-mpg": 0.0,
+        "city-mpg": 0.0,
+        "peak-rpm": 0.98,
+        "horsepower": 0.98,
+        "compression-ratio": 0.0,
+        "stroke": 1.95,
+        "bore": 1.95,
+        "fuel-system": 0.0,
+        "engine-size": 0.0,
+        "num-of-cylinders": 0.0,
+        "engine-type": 0.0,
+        "curb-weight": 0.0,
+        "height": 0.0,
+        "width": 0.0,
+        "length": 0.0,
+        "wheel-base": 0.0,
+        "engine-location": 0.0,
+        "drive-wheels": 0.0,
+        "body-style": 0.0,
+        "num-of-doors": 0.98,
+        "aspiration": 0.0,
+        "fuel-type": 0.0,
+        "make": 0.0,
+        "normalized-losses": 20.0,
+        "symboling": 0.0
+      },
+      "duplicate_rows": 0,
+      "constant_columns": [],
+      "mixed_type_columns": []
+    },
+    "value_distributions": {
+      "price": {
+        "min": 5118.0,
+        "max": 45400.0,
+        "mean": 13207.129353233831,
+        "median": 10295.0,
+        "std": 7947.066341939274,
+        "skew": 1.7961422058437058,
+        "kurtosis": 3.1220053568033848
+      },
+      "highway-mpg": {
+        "min": 16.0,
+        "max": 54.0,
+        "mean": 30.75121951219512,
+        "median": 30.0,
+        "std": 6.886443130941824,
+        "skew": 0.5360379305163596,
+        "kurtosis": 0.40028379176220774
+      },
+      "city-mpg": {
+        "min": 13.0,
+        "max": 49.0,
+        "mean": 25.21951219512195,
+        "median": 24.0,
+        "std": 6.542141653001622,
+        "skew": 0.6588377533622138,
+        "kurtosis": 0.5355048032059506
+      },
+      "peak-rpm": {
+        "min": 4150.0,
+        "max": 6600.0,
+        "mean": 5125.369458128079,
+        "median": 5200.0,
+        "std": 479.33455983341634,
+        "skew": 0.07269441907860148,
+        "kurtosis": 0.025732017684727104
+      },
+      "horsepower": {
+        "min": 48.0,
+        "max": 288.0,
+        "mean": 104.25615763546799,
+        "median": 95.0,
+        "std": 39.71436878679358,
+        "skew": 1.3807297805235197,
+        "kurtosis": 2.5296992750813985
+      },
+      "compression-ratio": {
+        "min": 7.0,
+        "max": 23.0,
+        "mean": 10.142536585365855,
+        "median": 9.0,
+        "std": 3.972040321863298,
+        "skew": 2.5917196238579114,
+        "kurtosis": 5.077161302538663
+      },
+      "stroke": {
+        "min": 2.07,
+        "max": 4.17,
+        "mean": 3.255422885572139,
+        "median": 3.29,
+        "std": 0.31671745337703106,
+        "skew": -0.6780136624435452,
+        "kurtosis": 1.9933005230940823
+      },
+      "bore": {
+        "min": 2.54,
+        "max": 3.94,
+        "mean": 3.3297512437810943,
+        "median": 3.31,
+        "std": 0.273538731829599,
+        "skew": 0.019865830109049482,
+        "kurtosis": -0.838170957177955
+      },
+      "fuel-system": {
+        "unique_count": 8,
+        "top_values": {
+          "mpfi": 94,
+          "2bbl": 66,
+          "idi": 20,
+          "1bbl": 11,
+          "spdi": 9
+        }
+      },
+      "engine-size": {
+        "min": 61.0,
+        "max": 326.0,
+        "mean": 126.90731707317073,
+        "median": 120.0,
+        "std": 41.64269343817984,
+        "skew": 1.9333748457840114,
+        "kurtosis": 5.148029693803652
+      },
+      "num-of-cylinders": {
+        "min": 2.0,
+        "max": 12.0,
+        "mean": 4.380487804878049,
+        "median": 4.0,
+        "std": 1.0808537638918492,
+        "skew": 2.7968014260309966,
+        "kurtosis": 13.35350774131986
+      },
+      "engine-type": {
+        "unique_count": 7,
+        "top_values": {
+          "ohc": 148,
+          "ohcf": 15,
+          "ohcv": 13,
+          "dohc": 12,
+          "l": 12
+        }
+      },
+      "curb-weight": {
+        "min": 1488.0,
+        "max": 4066.0,
+        "mean": 2555.5658536585365,
+        "median": 2414.0,
+        "std": 520.6802035016387,
+        "skew": 0.676402180083416,
+        "kurtosis": -0.07094187922836692
+      },
+      "height": {
+        "min": 47.8,
+        "max": 59.8,
+        "mean": 53.72487804878049,
+        "median": 54.1,
+        "std": 2.4435219699049036,
+        "skew": 0.06265991683394276,
+        "kurtosis": -0.46218755571934844
+      },
+      "width": {
+        "min": 60.3,
+        "max": 72.3,
+        "mean": 65.90780487804878,
+        "median": 65.5,
+        "std": 2.145203852687183,
+        "skew": 0.8973753485201392,
+        "kurtosis": 0.6566140918303747
+      },
+      "length": {
+        "min": 141.1,
+        "max": 208.1,
+        "mean": 174.04926829268288,
+        "median": 173.2,
+        "std": 12.33728852655518,
+        "skew": 0.15481031885453517,
+        "kurtosis": -0.11001300115343327
+      },
+      "wheel-base": {
+        "min": 86.6,
+        "max": 120.9,
+        "mean": 98.75658536585367,
+        "median": 97.0,
+        "std": 6.021775685025571,
+        "skew": 1.042513612401581,
+        "kurtosis": 0.9632757242326453
+      },
+      "engine-location": {
+        "unique_count": 2,
+        "top_values": {
+          "front": 202,
+          "rear": 3
+        }
+      },
+      "drive-wheels": {
+        "unique_count": 3,
+        "top_values": {
+          "fwd": 120,
+          "rwd": 76,
+          "4wd": 9
+        }
+      },
+      "body-style": {
+        "unique_count": 5,
+        "top_values": {
+          "sedan": 96,
+          "hatchback": 70,
+          "wagon": 25,
+          "hardtop": 8,
+          "convertible": 6
+        }
+      },
+      "num-of-doors": {
+        "min": 2.0,
+        "max": 4.0,
+        "mean": 3.123152709359606,
+        "median": 4.0,
+        "std": 0.9948411044478703,
+        "skew": -0.24819474368015793,
+        "kurtosis": -1.9383993692095403
+      },
+      "aspiration": {
+        "unique_count": 2,
+        "top_values": {
+          "std": 168,
+          "turbo": 37
+        }
+      },
+      "fuel-type": {
+        "unique_count": 2,
+        "top_values": {
+          "gas": 185,
+          "diesel": 20
+        }
+      },
+      "make": {
+        "unique_count": 22,
+        "top_values": {
+          "toyota": 32,
+          "nissan": 18,
+          "mazda": 17,
+          "mitsubishi": 13,
+          "honda": 13
+        }
+      },
+      "normalized-losses": {
+        "min": 65.0,
+        "max": 256.0,
+        "mean": 122.0,
+        "median": 115.0,
+        "std": 35.442167530553256,
+        "skew": 0.7589526598825287,
+        "kurtosis": 0.4731933868003284
+      },
+      "symboling": {
+        "min": -2.0,
+        "max": 3.0,
+        "mean": 0.8341463414634146,
+        "median": 1.0,
+        "std": 1.2453068281055297,
+        "skew": 0.20952469094997359,
+        "kurtosis": -0.6890154014835166
+      }
+    },
+    "cardinality": {
+      "price": 186,
+      "highway-mpg": 30,
+      "city-mpg": 29,
+      "peak-rpm": 23,
+      "horsepower": 59,
+      "compression-ratio": 32,
+      "stroke": 36,
+      "bore": 38,
+      "fuel-system": 8,
+      "engine-size": 44,
+      "num-of-cylinders": 7,
+      "engine-type": 7,
+      "curb-weight": 171,
+      "height": 49,
+      "width": 44,
+      "length": 75,
+      "wheel-base": 53,
+      "engine-location": 2,
+      "drive-wheels": 3,
+      "body-style": 5,
+      "num-of-doors": 2,
+      "aspiration": 2,
+      "fuel-type": 2,
+      "make": 22,
+      "normalized-losses": 51,
+      "symboling": 6
+    },
+    "outliers": {
+      "price": 4,
+      "highway-mpg": 2,
+      "city-mpg": 3,
+      "peak-rpm": 2,
+      "horsepower": 2,
+      "compression-ratio": 9,
+      "stroke": 3,
+      "bore": 0,
+      "engine-size": 5,
+      "num-of-cylinders": 6,
+      "curb-weight": 0,
+      "height": 0,
+      "width": 0,
+      "length": 0,
+      "wheel-base": 1,
+      "num-of-doors": 0,
+      "normalized-losses": 2,
+      "symboling": 0
+    },
+    "correlations": {
+      "price": {
+        "price": 1.0,
+        "highway-mpg": -0.7,
+        "city-mpg": -0.69,
+        "peak-rpm": -0.1,
+        "horsepower": 0.81,
+        "compression-ratio": 0.07,
+        "stroke": 0.08,
+        "bore": 0.54,
+        "engine-size": 0.87,
+        "num-of-cylinders": 0.71,
+        "curb-weight": 0.83,
+        "height": 0.14,
+        "width": 0.75,
+        "length": 0.69,
+        "wheel-base": 0.58,
+        "num-of-doors": 0.05,
+        "normalized-losses": 0.2,
+        "symboling": -0.08
+      },
+      "highway-mpg": {
+        "price": -0.7,
+        "highway-mpg": 1.0,
+        "city-mpg": 0.97,
+        "peak-rpm": -0.05,
+        "horsepower": -0.77,
+        "compression-ratio": 0.27,
+        "stroke": -0.04,
+        "bore": -0.59,
+        "engine-size": -0.68,
+        "num-of-cylinders": -0.47,
+        "curb-weight": -0.8,
+        "height": -0.11,
+        "width": -0.68,
+        "length": -0.7,
+        "wheel-base": -0.54,
+        "num-of-doors": -0.04,
+        "normalized-losses": -0.21,
+        "symboling": 0.03
+      },
+      "city-mpg": {
+        "price": -0.69,
+        "highway-mpg": 0.97,
+        "city-mpg": 1.0,
+        "peak-rpm": -0.11,
+        "horsepower": -0.8,
+        "compression-ratio": 0.32,
+        "stroke": -0.04,
+        "bore": -0.59,
+        "engine-size": -0.65,
+        "num-of-cylinders": -0.45,
+        "curb-weight": -0.76,
+        "height": -0.05,
+        "width": -0.64,
+        "length": -0.67,
+        "wheel-base": -0.47,
+        "num-of-doors": -0.02,
+        "normalized-losses": -0.26,
+        "symboling": -0.04
+      },
+      "peak-rpm": {
+        "price": -0.1,
+        "highway-mpg": -0.05,
+        "city-mpg": -0.11,
+        "peak-rpm": 1.0,
+        "horsepower": 0.13,
+        "compression-ratio": -0.44,
+        "stroke": -0.07,
+        "bore": -0.26,
+        "engine-size": -0.24,
+        "num-of-cylinders": -0.12,
+        "curb-weight": -0.27,
+        "height": -0.32,
+        "width": -0.22,
+        "length": -0.29,
+        "wheel-base": -0.36,
+        "num-of-doors": -0.24,
+        "normalized-losses": 0.26,
+        "symboling": 0.27
+      },
+      "horsepower": {
+        "price": 0.81,
+        "highway-mpg": -0.77,
+        "city-mpg": -0.8,
+        "peak-rpm": 0.13,
+        "horsepower": 1.0,
+        "compression-ratio": -0.21,
+        "stroke": 0.09,
+        "bore": 0.58,
+        "engine-size": 0.81,
+        "num-of-cylinders": 0.69,
+        "curb-weight": 0.75,
+        "height": -0.11,
+        "width": 0.64,
+        "length": 0.56,
+        "wheel-base": 0.35,
+        "num-of-doors": -0.12,
+        "normalized-losses": 0.3,
+        "symboling": 0.07
+      },
+      "compression-ratio": {
+        "price": 0.07,
+        "highway-mpg": 0.27,
+        "city-mpg": 0.32,
+        "peak-rpm": -0.44,
+        "horsepower": -0.21,
+        "compression-ratio": 1.0,
+        "stroke": 0.19,
+        "bore": 0.01,
+        "engine-size": 0.03,
+        "num-of-cylinders": -0.02,
+        "curb-weight": 0.15,
+        "height": 0.26,
+        "width": 0.18,
+        "length": 0.16,
+        "wheel-base": 0.25,
+        "num-of-doors": 0.17,
+        "normalized-losses": -0.13,
+        "symboling": -0.18
+      },
+      "stroke": {
+        "price": 0.08,
+        "highway-mpg": -0.04,
+        "city-mpg": -0.04,
+        "peak-rpm": -0.07,
+        "horsepower": 0.09,
+        "compression-ratio": 0.19,
+        "stroke": 1.0,
+        "bore": -0.06,
+        "engine-size": 0.21,
+        "num-of-cylinders": 0.01,
+        "curb-weight": 0.17,
+        "height": -0.06,
+        "width": 0.18,
+        "length": 0.13,
+        "wheel-base": 0.16,
+        "num-of-doors": -0.01,
+        "normalized-losses": 0.07,
+        "symboling": -0.01
+      },
+      "bore": {
+        "price": 0.54,
+        "highway-mpg": -0.59,
+        "city-mpg": -0.59,
+        "peak-rpm": -0.26,
+        "horsepower": 0.58,
+        "compression-ratio": 0.01,
+        "stroke": -0.06,
+        "bore": 1.0,
+        "engine-size": 0.59,
+        "num-of-cylinders": 0.24,
+        "curb-weight": 0.65,
+        "height": 0.18,
+        "width": 0.56,
+        "length": 0.61,
+        "wheel-base": 0.49,
+        "num-of-doors": 0.11,
+        "normalized-losses": -0.04,
+        "symboling": -0.13
+      },
+      "engine-size": {
+        "price": 0.87,
+        "highway-mpg": -0.68,
+        "city-mpg": -0.65,
+        "peak-rpm": -0.24,
+        "horsepower": 0.81,
+        "compression-ratio": 0.03,
+        "stroke": 0.21,
+        "bore": 0.59,
+        "engine-size": 1.0,
+        "num-of-cylinders": 0.85,
+        "curb-weight": 0.85,
+        "height": 0.07,
+        "width": 0.74,
+        "length": 0.68,
+        "wheel-base": 0.57,
+        "num-of-doors": 0.02,
+        "normalized-losses": 0.17,
+        "symboling": -0.11
+      },
+      "num-of-cylinders": {
+        "price": 0.71,
+        "highway-mpg": -0.47,
+        "city-mpg": -0.45,
+        "peak-rpm": -0.12,
+        "horsepower": 0.69,
+        "compression-ratio": -0.02,
+        "stroke": 0.01,
+        "bore": 0.24,
+        "engine-size": 0.85,
+        "num-of-cylinders": 1.0,
+        "curb-weight": 0.61,
+        "height": -0.01,
+        "width": 0.55,
+        "length": 0.43,
+        "wheel-base": 0.34,
+        "num-of-doors": -0.02,
+        "normalized-losses": 0.18,
+        "symboling": -0.11
+      },
+      "curb-weight": {
+        "price": 0.83,
+        "highway-mpg": -0.8,
+        "city-mpg": -0.76,
+        "peak-rpm": -0.27,
+        "horsepower": 0.75,
+        "compression-ratio": 0.15,
+        "stroke": 0.17,
+        "bore": 0.65,
+        "engine-size": 0.85,
+        "num-of-cylinders": 0.61,
+        "curb-weight": 1.0,
+        "height": 0.3,
+        "width": 0.87,
+        "length": 0.88,
+        "wheel-base": 0.78,
+        "num-of-doors": 0.2,
+        "normalized-losses": 0.12,
+        "symboling": -0.23
+      },
+      "height": {
+        "price": 0.14,
+        "highway-mpg": -0.11,
+        "city-mpg": -0.05,
+        "peak-rpm": -0.32,
+        "horsepower": -0.11,
+        "compression-ratio": 0.26,
+        "stroke": -0.06,
+        "bore": 0.18,
+        "engine-size": 0.07,
+        "num-of-cylinders": -0.01,
+        "curb-weight": 0.3,
+        "height": 1.0,
+        "width": 0.28,
+        "length": 0.49,
+        "wheel-base": 0.59,
+        "num-of-doors": 0.55,
+        "normalized-losses": -0.43,
+        "symboling": -0.54
+      },
+      "width": {
+        "price": 0.75,
+        "highway-mpg": -0.68,
+        "city-mpg": -0.64,
+        "peak-rpm": -0.22,
+        "horsepower": 0.64,
+        "compression-ratio": 0.18,
+        "stroke": 0.18,
+        "bore": 0.56,
+        "engine-size": 0.74,
+        "num-of-cylinders": 0.55,
+        "curb-weight": 0.87,
+        "height": 0.28,
+        "width": 1.0,
+        "length": 0.84,
+        "wheel-base": 0.8,
+        "num-of-doors": 0.2,
+        "normalized-losses": 0.11,
+        "symboling": -0.23
+      },
+      "length": {
+        "price": 0.69,
+        "highway-mpg": -0.7,
+        "city-mpg": -0.67,
+        "peak-rpm": -0.29,
+        "horsepower": 0.56,
+        "compression-ratio": 0.16,
+        "stroke": 0.13,
+        "bore": 0.61,
+        "engine-size": 0.68,
+        "num-of-cylinders": 0.43,
+        "curb-weight": 0.88,
+        "height": 0.49,
+        "width": 0.84,
+        "length": 1.0,
+        "wheel-base": 0.87,
+        "num-of-doors": 0.39,
+        "normalized-losses": 0.02,
+        "symboling": -0.36
+      },
+      "wheel-base": {
+        "price": 0.58,
+        "highway-mpg": -0.54,
+        "city-mpg": -0.47,
+        "peak-rpm": -0.36,
+        "horsepower": 0.35,
+        "compression-ratio": 0.25,
+        "stroke": 0.16,
+        "bore": 0.49,
+        "engine-size": 0.57,
+        "num-of-cylinders": 0.34,
+        "curb-weight": 0.78,
+        "height": 0.59,
+        "width": 0.8,
+        "length": 0.87,
+        "wheel-base": 1.0,
+        "num-of-doors": 0.45,
+        "normalized-losses": -0.07,
+        "symboling": -0.53
+      },
+      "num-of-doors": {
+        "price": 0.05,
+        "highway-mpg": -0.04,
+        "city-mpg": -0.02,
+        "peak-rpm": -0.24,
+        "horsepower": -0.12,
+        "compression-ratio": 0.17,
+        "stroke": -0.01,
+        "bore": 0.11,
+        "engine-size": 0.02,
+        "num-of-cylinders": -0.02,
+        "curb-weight": 0.2,
+        "height": 0.55,
+        "width": 0.2,
+        "length": 0.39,
+        "wheel-base": 0.45,
+        "num-of-doors": 1.0,
+        "normalized-losses": -0.41,
+        "symboling": -0.66
+      },
+      "normalized-losses": {
+        "price": 0.2,
+        "highway-mpg": -0.21,
+        "city-mpg": -0.26,
+        "peak-rpm": 0.26,
+        "horsepower": 0.3,
+        "compression-ratio": -0.13,
+        "stroke": 0.07,
+        "bore": -0.04,
+        "engine-size": 0.17,
+        "num-of-cylinders": 0.18,
+        "curb-weight": 0.12,
+        "height": -0.43,
+        "width": 0.11,
+        "length": 0.02,
+        "wheel-base": -0.07,
+        "num-of-doors": -0.41,
+        "normalized-losses": 1.0,
+        "symboling": 0.53
+      },
+      "symboling": {
+        "price": -0.08,
+        "highway-mpg": 0.03,
+        "city-mpg": -0.04,
+        "peak-rpm": 0.27,
+        "horsepower": 0.07,
+        "compression-ratio": -0.18,
+        "stroke": -0.01,
+        "bore": -0.13,
+        "engine-size": -0.11,
+        "num-of-cylinders": -0.11,
+        "curb-weight": -0.23,
+        "height": -0.54,
+        "width": -0.23,
+        "length": -0.36,
+        "wheel-base": -0.53,
+        "num-of-doors": -0.66,
+        "normalized-losses": 0.53,
+        "symboling": 1.0
+      }
+    },
+    "datetime_analysis": {
+      "price": {
+        "min": "1970-01-01 00:00:00.000005118",
+        "max": "1970-01-01 00:00:00.000045400",
+        "missing_dates": 4
+      },
+      "highway-mpg": {
+        "min": "1970-01-01 00:00:00.000000016",
+        "max": "1970-01-01 00:00:00.000000054",
+        "missing_dates": 0
+      },
+      "city-mpg": {
+        "min": "1970-01-01 00:00:00.000000013",
+        "max": "1970-01-01 00:00:00.000000049",
+        "missing_dates": 0
+      },
+      "peak-rpm": {
+        "min": "1970-01-01 00:00:00.000004150",
+        "max": "1970-01-01 00:00:00.000006600",
+        "missing_dates": 2
+      },
+      "horsepower": {
+        "min": "1970-01-01 00:00:00.000000048",
+        "max": "1970-01-01 00:00:00.000000288",
+        "missing_dates": 2
+      },
+      "compression-ratio": {
+        "min": "1970-01-01 00:00:00.000000007",
+        "max": "1970-01-01 00:00:00.000000023",
+        "missing_dates": 0
+      },
+      "stroke": {
+        "min": "1970-01-01 00:00:00.000000002",
+        "max": "1970-01-01 00:00:00.000000004",
+        "missing_dates": 4
+      },
+      "bore": {
+        "min": "1970-01-01 00:00:00.000000002",
+        "max": "1970-01-01 00:00:00.000000003",
+        "missing_dates": 4
+      },
+      "engine-size": {
+        "min": "1970-01-01 00:00:00.000000061",
+        "max": "1970-01-01 00:00:00.000000326",
+        "missing_dates": 0
+      },
+      "num-of-cylinders": {
+        "min": "1970-01-01 00:00:00.000000002",
+        "max": "1970-01-01 00:00:00.000000012",
+        "missing_dates": 0
+      },
+      "curb-weight": {
+        "min": "1970-01-01 00:00:00.000001488",
+        "max": "1970-01-01 00:00:00.000004066",
+        "missing_dates": 0
+      },
+      "height": {
+        "min": "1970-01-01 00:00:00.000000047",
+        "max": "1970-01-01 00:00:00.000000059",
+        "missing_dates": 0
+      },
+      "width": {
+        "min": "1970-01-01 00:00:00.000000060",
+        "max": "1970-01-01 00:00:00.000000072",
+        "missing_dates": 0
+      },
+      "length": {
+        "min": "1970-01-01 00:00:00.000000141",
+        "max": "1970-01-01 00:00:00.000000208",
+        "missing_dates": 0
+      },
+      "wheel-base": {
+        "min": "1970-01-01 00:00:00.000000086",
+        "max": "1970-01-01 00:00:00.000000120",
+        "missing_dates": 0
+      },
+      "num-of-doors": {
+        "min": "1970-01-01 00:00:00.000000002",
+        "max": "1970-01-01 00:00:00.000000004",
+        "missing_dates": 2
+      },
+      "normalized-losses": {
+        "min": "1970-01-01 00:00:00.000000065",
+        "max": "1970-01-01 00:00:00.000000256",
+        "missing_dates": 41
+      },
+      "symboling": {
+        "min": "1969-12-31 23:59:59.999999998",
+        "max": "1970-01-01 00:00:00.000000003",
+        "missing_dates": 0
+      }
+    },
+    "id_detection": {},
+    "target_inference": {},
+    "column_recommendations": {
+      "compression-ratio": [
+        "skewed distribution"
+      ],
+      "num-of-cylinders": [
+        "skewed distribution"
+      ]
+    },
+    "feature_based_analysis": {
+      "feature_types": {
+        "price": "datetime",
+        "highway-mpg": "datetime",
+        "city-mpg": "datetime",
+        "peak-rpm": "datetime",
+        "horsepower": "datetime",
+        "compression-ratio": "datetime",
+        "stroke": "datetime",
+        "bore": "datetime",
+        "fuel-system": "categorical",
+        "engine-size": "datetime",
+        "num-of-cylinders": "datetime",
+        "engine-type": "categorical",
+        "curb-weight": "datetime",
+        "height": "datetime",
+        "width": "datetime",
+        "length": "datetime",
+        "wheel-base": "datetime",
+        "engine-location": "categorical",
+        "drive-wheels": "categorical",
+        "body-style": "categorical",
+        "num-of-doors": "datetime",
+        "aspiration": "categorical",
+        "fuel-type": "categorical",
+        "make": "categorical",
+        "normalized-losses": "continuous",
+        "symboling": "datetime"
+      },
+      "details": {
+        "price": {
+          "count": 201,
+          "min": "1970-01-01 00:00:00.000005118",
+          "max": "1970-01-01 00:00:00.000045400",
+          "missing_dates": 4,
+          "inferred_freq": null
+        },
+        "highway-mpg": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000016",
+          "max": "1970-01-01 00:00:00.000000054",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "city-mpg": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000013",
+          "max": "1970-01-01 00:00:00.000000049",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "peak-rpm": {
+          "count": 203,
+          "min": "1970-01-01 00:00:00.000004150",
+          "max": "1970-01-01 00:00:00.000006600",
+          "missing_dates": 2,
+          "inferred_freq": null
+        },
+        "horsepower": {
+          "count": 203,
+          "min": "1970-01-01 00:00:00.000000048",
+          "max": "1970-01-01 00:00:00.000000288",
+          "missing_dates": 2,
+          "inferred_freq": null
+        },
+        "compression-ratio": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000007",
+          "max": "1970-01-01 00:00:00.000000023",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "stroke": {
+          "count": 201,
+          "min": "1970-01-01 00:00:00.000000002",
+          "max": "1970-01-01 00:00:00.000000004",
+          "missing_dates": 4,
+          "inferred_freq": null
+        },
+        "bore": {
+          "count": 201,
+          "min": "1970-01-01 00:00:00.000000002",
+          "max": "1970-01-01 00:00:00.000000003",
+          "missing_dates": 4,
+          "inferred_freq": null
+        },
+        "fuel-system": {
+          "count": 205,
+          "unique_count": 8,
+          "top_values": {
+            "mpfi": 94,
+            "2bbl": 66,
+            "idi": 20,
+            "1bbl": 11,
+            "spdi": 9
+          },
+          "rare_categories_percentage": 0.975609756097561
+        },
+        "engine-size": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000061",
+          "max": "1970-01-01 00:00:00.000000326",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "num-of-cylinders": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000002",
+          "max": "1970-01-01 00:00:00.000000012",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "engine-type": {
+          "count": 205,
+          "unique_count": 7,
+          "top_values": {
+            "ohc": 148,
+            "ohcf": 15,
+            "ohcv": 13,
+            "dohc": 12,
+            "l": 12
+          },
+          "rare_categories_percentage": 0.4878048780487805
+        },
+        "curb-weight": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000001488",
+          "max": "1970-01-01 00:00:00.000004066",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "height": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000047",
+          "max": "1970-01-01 00:00:00.000000059",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "width": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000060",
+          "max": "1970-01-01 00:00:00.000000072",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "length": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000141",
+          "max": "1970-01-01 00:00:00.000000208",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "wheel-base": {
+          "count": 205,
+          "min": "1970-01-01 00:00:00.000000086",
+          "max": "1970-01-01 00:00:00.000000120",
+          "missing_dates": 0,
+          "inferred_freq": null
+        },
+        "engine-location": {
+          "count": 205,
+          "unique_count": 2,
+          "top_values": {
+            "front": 202,
+            "rear": 3
+          },
+          "rare_categories_percentage": 0.0
+        },
+        "drive-wheels": {
+          "count": 205,
+          "unique_count": 3,
+          "top_values": {
+            "fwd": 120,
+            "rwd": 76,
+            "4wd": 9
+          },
+          "rare_categories_percentage": 0.0
+        },
+        "body-style": {
+          "count": 205,
+          "unique_count": 5,
+          "top_values": {
+            "sedan": 96,
+            "hatchback": 70,
+            "wagon": 25,
+            "hardtop": 8,
+            "convertible": 6
+          },
+          "rare_categories_percentage": 0.0
+        },
+        "num-of-doors": {
+          "count": 203,
+          "min": "1970-01-01 00:00:00.000000002",
+          "max": "1970-01-01 00:00:00.000000004",
+          "missing_dates": 2,
+          "inferred_freq": null
+        },
+        "aspiration": {
+          "count": 205,
+          "unique_count": 2,
+          "top_values": {
+            "std": 168,
+            "turbo": 37
+          },
+          "rare_categories_percentage": 0.0
+        },
+        "fuel-type": {
+          "count": 205,
+          "unique_count": 2,
+          "top_values": {
+            "gas": 185,
+            "diesel": 20
+          },
+          "rare_categories_percentage": 0.0
+        },
+        "make": {
+          "count": 205,
+          "unique_count": 22,
+          "top_values": {
+            "toyota": 32,
+            "nissan": 18,
+            "mazda": 17,
+            "mitsubishi": 13,
+            "honda": 13
+          },
+          "rare_categories_percentage": 0.4878048780487805
+        },
+        "normalized-losses": {
+          "count": 164,
+          "min": 65.0,
+          "max": 256.0,
+          "mean": 122.0,
+          "median": 115.0,
+          "std": 35.442167530553256,
+          "skew": 0.7589526598825287,
+          "kurtosis": 0.4731933868003284,
+          "percentiles": {
+            "5": 74.0,
+            "25": 94.0,
+            "50": 115.0,
+            "75": 150.0,
+            "95": 188.0
+          },
+          "coeff_variation": 0.29050956992256766,
+          "zero_inflation": 0
+        },
+        "symboling": {
+          "count": 205,
+          "min": "1969-12-31 23:59:59.999999998",
+          "max": "1970-01-01 00:00:00.000000003",
+          "missing_dates": 0,
+          "inferred_freq": null
+        }
+      }
+    }
+  }
+}

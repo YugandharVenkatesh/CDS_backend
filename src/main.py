@@ -3,8 +3,10 @@ import json
 import logging
 from dotenv import load_dotenv
 from jinja2 import Template
-from core.primary_analysis import analyze_spreadsheet
+# from core.primary_analysis import analyze_spreadsheet
+from src.core.primary_analysis import analyze_spreadsheet
 from openai import OpenAI
+import sys
 
 import markdown
 
