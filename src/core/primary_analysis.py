@@ -122,12 +122,27 @@ def get_dataset_overview(df: pd.DataFrame) -> dict:
     }
 
 def check_data_quality(df: pd.DataFrame) -> dict:
+    total_cells = df.shape[0] * df.shape[1]
+    total_missing = df.isnull().sum().sum()
+    overall_missing_value_percentage = (total_missing / total_cells) * 100 if total_cells > 0 else 0.0
+    total_rows = df.shape[0]
+    total_columns = df.shape[1]
+    duplicate_rows = int(df.duplicated().sum())
+    constant_columns = [col for col in df.columns if df[col].nunique(dropna=False) == 1]
+    mixed_type_columns = [col for col in df.columns if df[col].dropna().apply(type).nunique() > 1]
+    duplicate_row_percentage = (duplicate_rows / total_rows) * 100 if total_rows > 0 else 0.0
+    constant_column_percentage = (len(constant_columns) / total_columns) * 100 if total_columns > 0 else 0.0
+    mixed_type_column_percentage = (len(mixed_type_columns) / total_columns) * 100 if total_columns > 0 else 0.0
     return {
         "missing_values": df.isnull().sum().astype(int).to_dict(),
         "missing_value_percentage": (df.isnull().mean() * 100).round(2).to_dict(),
-        "duplicate_rows": int(df.duplicated().sum()),
-        "constant_columns": [col for col in df.columns if df[col].nunique(dropna=False) == 1],
-        "mixed_type_columns": [col for col in df.columns if df[col].dropna().apply(type).nunique() > 1]
+        "duplicate_rows": duplicate_rows,
+        "duplicate_row_percentage": round(duplicate_row_percentage, 2),
+        "constant_columns": constant_columns,
+        "constant_column_percentage": round(constant_column_percentage, 2),
+        "mixed_type_columns": mixed_type_columns,
+        "mixed_type_column_percentage": round(mixed_type_column_percentage, 2),
+        "overall_missing_value_percentage": round(overall_missing_value_percentage, 2)
     }
 
 def analyze_value_distributions(df: pd.DataFrame) -> dict:
@@ -161,6 +176,8 @@ def analyze_value_distributions(df: pd.DataFrame) -> dict:
                 }
         except Exception:
             distributions[col] = {"error": "Failed to analyze"}
+    print("distributions")
+    print(distributions)
     return distributions
 
 def check_cardinality(df: pd.DataFrame) -> dict:

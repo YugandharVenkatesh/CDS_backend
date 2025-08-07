@@ -1,10 +1,11 @@
+import json
 import os
 import shutil
 import uuid
 from pathlib import Path
 from typing import List
 from fastapi import APIRouter, UploadFile, File, HTTPException, Form, Body
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 import pandas as pd
 from pydantic import BaseModel
 import numpy as np
@@ -45,6 +46,20 @@ class QARequest(BaseModel):
 
 class QAResponse(BaseModel):
     answer: str
+    overall_missing_value_percentage: float = None
+    duplicate_row_percentage: float = None
+    constant_column_percentage: float = None
+    mixed_type_column_percentage: float = None
+    # Dataset overview fields for "Show me a summary"
+    num_rows: int = None
+    num_columns: int = None
+    column_names: List[str] = None
+    data_types: dict = None
+    memory_usage_mb: float = None
+    # Cardinality fields for "check cardinality"
+    cardinality_data: dict = None
+    # EDA fields for "perform eda"
+    eda_data: dict = None
 
 @router.post("/upload", response_model=UploadResponse)
 async def upload_file(
@@ -236,7 +251,7 @@ async def preview_file(file_id: str, rows: int = None):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error reading file preview: {str(e)}") 
 
-@router.post("/files/{file_id}/qa", response_model=QAResponse)
+@router.post("/files/{file_id}/qa")
 async def file_qa(file_id: str, req: QARequest):
     """
     Answer a question about the selected file using specific analysis functions or OpenAI.
@@ -270,14 +285,13 @@ async def file_qa(file_id: str, req: QARequest):
                 client = OpenAI(api_key=api_key)
                 prompt = f"""You are a data analyst. Given this dataset overview, provide a friendly, narrative summary:
 
-Raw Data: {result}
+                Raw Data: {result}
 
-Please provide a narrative response that:
-1. Explains the dataset size and structure in simple terms
-2. Gives context about the dataset size for analysis
-3. Keep it concise but informative
+                Please provide a narrative response that:
+                1. Explains context about number of rows and columns, columns names and data types and memory usage.
+                2. Keep it concise but informative
 
-Provide the response in plain text format (no markdown)."""
+                Provide the response in plain text format (no markdown)."""
                 
                 resp = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
@@ -291,6 +305,16 @@ Provide the response in plain text format (no markdown)."""
             else:
                 answer = f"OpenAI API key not set. Raw data: {result}"
             
+            # Return both the narrative answer and the raw dataset overview data
+            return {
+                "answer": answer,
+                "num_rows": result.get("num_rows"),
+                "num_columns": result.get("num_columns"),
+                "column_names": result.get("column_names"),
+                "data_types": result.get("data_types"),
+                "memory_usage_mb": result.get("memory_usage_mb")
+            }
+            
         elif question == "check data quality":
             result = check_data_quality(data_df)
             
@@ -300,11 +324,13 @@ Provide the response in plain text format (no markdown)."""
                 client = OpenAI(api_key=api_key)
                 prompt = f"""You are a data quality analyst. Given this data quality analysis, provide a narrative assessment:
 
-Raw Data Quality Results: {result}
+                Raw Data Quality Results: {result}
 
-Please provide a narrative response in concise and friendly language.
+                Please provide a narrative response in concise and friendly language.
+                1. Explains missing data patterns, identifies duplicate rows, identifies constant columns and their impact and identifies mixed type columns.
+                2. Keep it concise but informative.
 
-Provide the response in plain text format (no markdown)."""
+                Provide the response in plain text format (no markdown)."""
                 
                 resp = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
@@ -318,6 +344,15 @@ Provide the response in plain text format (no markdown)."""
             else:
                 answer = f"OpenAI API key not set. Raw data: {result}"
             
+            # Return both the narrative answer and the raw data for percentages
+            return {
+                "answer": answer,
+                "overall_missing_value_percentage": result.get("overall_missing_value_percentage", 0),
+                "duplicate_row_percentage": result.get("duplicate_row_percentage", 0),
+                "constant_column_percentage": result.get("constant_column_percentage", 0),
+                "mixed_type_column_percentage": result.get("mixed_type_column_percentage", 0)
+            }
+            
         elif question == "check cardinality":
             result = check_cardinality(data_df)
             
@@ -327,14 +362,13 @@ Provide the response in plain text format (no markdown)."""
                 client = OpenAI(api_key=api_key)
                 prompt = f"""You are a data analyst. Given this cardinality analysis, provide a narrative explanation:
 
-Raw Cardinality Results: {result}
+            Raw Cardinality Results: {result}
 
-Please provide a narrative response in concise and friendly language that:
-1. Explains the overall cardinality profile
-2. Categorizes columns by cardinality levels (low/medium/high)
-3. Identifies which columns are likely categorical vs continuous
-
-Provide the response in plain text format (no markdown)."""
+            Please provide a narrative response in concise and friendly language that:
+            1. Explains the columns by cardinality levels (low/medium/high).
+            2. Identifies which columns are likely categorical vs continuous.
+            3. Keep it concise but informative.
+            Provide the response in plain text format (no markdown)."""
                 
                 resp = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
@@ -347,6 +381,12 @@ Provide the response in plain text format (no markdown)."""
                 answer = resp.choices[0].message.content.strip()
             else:
                 answer = f"OpenAI API key not set. Raw data: {result}"
+            
+            # Return both the narrative answer and the raw cardinality data
+            return {
+                "answer": answer,
+                "cardinality_data": result
+            }
             
         elif question == "perform eda":
             # Run all core analysis steps
@@ -366,6 +406,7 @@ Provide the response in plain text format (no markdown)."""
                 analysis_results["value_distributions"] = analyze_value_distributions(data_df)
             except Exception as e:
                 analysis_results["value_distributions"] = {"error": str(e)}
+
             
             try:
                 analysis_results["cardinality"] = check_cardinality(data_df)
@@ -408,34 +449,22 @@ Provide the response in plain text format (no markdown)."""
                 client = OpenAI(api_key=api_key)
                 prompt = f"""You are a data analyst. Given this comprehensive EDA analysis with all core analysis steps, provide a narrative summary:
 
-Raw EDA Results (All Core Analysis Steps): {analysis_results}
+                Raw EDA Results (All Core Analysis Steps): {analysis_results}
 
-This analysis includes results from all core functions:
-- Dataset Overview: Basic dataset information (rows, columns, memory, data types)
-- Data Quality: Missing values, duplicates, constant columns, mixed types
-- Value Distributions: Statistical analysis (mean, median, std, skew, kurtosis) for all columns
-- Cardinality: Unique value counts and categorization for each column
-- Outliers: Z-score based outlier detection for numeric columns
-- Correlations: Correlation matrix and relationship analysis between numeric variables
-- Datetime Analysis: Date/time column detection and analysis
-- ID Detection: Identification of unique identifier columns
-- Target Inference: Detection of potential target variables for ML
-- Column Recommendations: Data quality recommendations for each column
+                This analysis includes results from all core functions. Please provide a narrative response in a concise and friendly language that:
+                1. Summarizes the dataset overview (rows, columns, memory, data types)
+                2. Explains key findings from Statistical distribution analysis (mean, median, std, skew, kurtosis) for all columns
+                3. Evaluates data quality issues, mention all the column names that has missing values, duplicates, constant columns and mixed type columns.
+                4. Analyzes correlation patterns and multicollinearity risk. Correlation matrix and relationship analysis between numeric variables
+                5. Assesses outlier impact and Z-score based outlier detection for numeric columns. 
+                6. Identifies potential target variables. Detection of potential target variables for ML
+                7. Provides insights from cardinality analysis. Unique value counts and categorization for each column
+                8. Mentions any datetime features found. Date/time column detection and analysis
+                9. Notes any ID columns detected. Identification of unique identifier columns 
+                10. Includes Data quality recommendations for each column
+                11. Keep it comprehensive but well-structured and use numbered sections for each analysis.
 
-Please provide a narrative response in a concise and friendly language that:
-1. Summarizes the dataset overview (size, quality, column types)
-2. Explains key findings from distribution analysis (value distributions)
-3. Assesses outlier impact and recommendations (outliers)
-4. Analyzes correlation patterns and multicollinearity risk (correlations)
-5. Evaluates data quality issues and recommendations (data quality)
-6. Identifies potential target variables (target inference)
-7. Provides insights from cardinality analysis (cardinality)
-8. Mentions any datetime features found (datetime analysis)
-9. Notes any ID columns detected (id detection)
-10. Includes column-specific recommendations (column recommendations)
-11. Keep it comprehensive but well-structured
-
-Provide the response in plain text format (no markdown)."""
+                Provide the response in plain text format (no markdown)."""
                 
                 resp = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
@@ -448,6 +477,12 @@ Provide the response in plain text format (no markdown)."""
                 answer = resp.choices[0].message.content.strip()
             else:
                 answer = f"OpenAI API key not set. Raw data: {analysis_results}"
+            
+            # Return both the narrative answer and the raw EDA data
+            return {
+                "answer": answer,
+                "eda_data": analysis_results
+            }
         
         else:
             # Fallback to OpenAI for other questions
@@ -465,18 +500,51 @@ Provide the response in plain text format (no markdown)."""
                     f"You are a Data Science expert. Here is a sample of the data as JSON:\n{context}\n"
                     f"Question: {req.question}\nAnswer in a concise, user-friendly way in plain text format (no markdown)."
                 )
-                resp = client.chat.completions.create(
+                
+                # Use streaming for OpenAI response
+                stream = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
                     messages=[
                         {"role": "system", "content": "You are a helpful data assistant. Provide responses in plain text without markdown formatting."},
                         {"role": "user", "content": prompt},
                     ],
                     temperature=0.3,
+                    stream=True
                 )
-                answer = resp.choices[0].message.content.strip()
+                
+                async def generate_stream():
+                    full_answer = ""
+                    for chunk in stream:
+                        if chunk.choices[0].delta.content:
+                            content = chunk.choices[0].delta.content
+                            full_answer += content
+                            print(f"Backend sending chunk: '{content}' (length: {len(content)})")
+                            
+                            # Send each character individually as JSON
+                            for char in content:
+                                yield f"data: {json.dumps({'content': char, 'type': 'chunk'})}\n\n"
+                                # Small delay between characters for smooth streaming
+                                import asyncio
+                                await asyncio.sleep(1)  # 100ms delay between characters for more visible streaming
+                    
+                    # Send final data with complete response
+                    yield f"data: {json.dumps({'content': '', 'type': 'complete', 'full_answer': full_answer})}\n\n"
+                
+                return StreamingResponse(
+                    generate_stream(), 
+                    media_type="text/event-stream",
+                    headers={
+                        "Cache-Control": "no-cache",
+                        "Connection": "keep-alive",
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Headers": "Cache-Control"
+                    }
+                )
             else:
                 answer = "OpenAI API key not set. Cannot answer question. Here is a sample of the data: " + str(context)
+                return QAResponse(answer=answer)
         
+        # For non-streaming responses (predefined questions), return JSON
         return QAResponse(answer=answer)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error answering question: {str(e)}") 
