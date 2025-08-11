@@ -279,7 +279,7 @@ async def file_qa(file_id: str, req: QARequest):
         if question == "show me a summary":
             result = get_dataset_overview(data_df)
             
-            # Send raw results to OpenAI for narrative
+            # Send raw results to OpenAI for narrative with streaming
             api_key = os.getenv("OPENAI_API_KEY")
             if api_key:
                 client = OpenAI(api_key=api_key)
@@ -293,32 +293,51 @@ async def file_qa(file_id: str, req: QARequest):
 
                 Provide the response in plain text format (no markdown)."""
                 
-                resp = client.chat.completions.create(
+                # Use streaming for OpenAI response
+                stream = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
                     messages=[
                         {"role": "system", "content": "You are a helpful data analyst who explains technical concepts in simple terms. Provide responses in plain text without markdown formatting."},
                         {"role": "user", "content": prompt},
                     ],
                     temperature=0.7,
+                    stream=True
                 )
-                answer = resp.choices[0].message.content.strip()
+                
+                async def generate_stream():
+                    full_answer = ""
+                    for chunk in stream:
+                        if chunk.choices[0].delta.content:
+                            content = chunk.choices[0].delta.content
+                            full_answer += content
+                            
+                            # Send content as words/phrases instead of individual characters
+                            yield f"data: {json.dumps({'content': content, 'type': 'chunk'})}\n\n"
+                            # Small delay between chunks for smooth streaming
+                            import asyncio
+                            await asyncio.sleep(0.05)  # 50ms delay between chunks for smooth streaming
+                    
+                    # Send final data with complete response and additional data
+                    yield f"data: {json.dumps({'content': '', 'type': 'complete', 'full_answer': full_answer, 'num_rows': result.get('num_rows'), 'num_columns': result.get('num_columns'), 'column_names': result.get('column_names'), 'data_types': result.get('data_types'), 'memory_usage_mb': result.get('memory_usage_mb')})}\n\n"
+                
+                return StreamingResponse(
+                    generate_stream(), 
+                    media_type="text/event-stream",
+                    headers={
+                        "Cache-Control": "no-cache",
+                        "Connection": "keep-alive",
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Headers": "Cache-Control"
+                    }
+                )
             else:
                 answer = f"OpenAI API key not set. Raw data: {result}"
-            
-            # Return both the narrative answer and the raw dataset overview data
-            return {
-                "answer": answer,
-                "num_rows": result.get("num_rows"),
-                "num_columns": result.get("num_columns"),
-                "column_names": result.get("column_names"),
-                "data_types": result.get("data_types"),
-                "memory_usage_mb": result.get("memory_usage_mb")
-            }
+                return QAResponse(answer=answer)
             
         elif question == "check data quality":
             result = check_data_quality(data_df)
             
-            # Send raw results to OpenAI for narrative
+            # Send raw results to OpenAI for narrative with streaming
             api_key = os.getenv("OPENAI_API_KEY")
             if api_key:
                 client = OpenAI(api_key=api_key)
@@ -332,31 +351,51 @@ async def file_qa(file_id: str, req: QARequest):
 
                 Provide the response in plain text format (no markdown)."""
                 
-                resp = client.chat.completions.create(
+                # Use streaming for OpenAI response
+                stream = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
                     messages=[
                         {"role": "system", "content": "You are a helpful data quality analyst who explains technical concepts in simple terms. Provide responses in plain text without markdown formatting."},
                         {"role": "user", "content": prompt},
                     ],
                     temperature=0.7,
+                    stream=True
                 )
-                answer = resp.choices[0].message.content.strip()
+                
+                async def generate_stream():
+                    full_answer = ""
+                    for chunk in stream:
+                        if chunk.choices[0].delta.content:
+                            content = chunk.choices[0].delta.content
+                            full_answer += content
+                            
+                            # Send content as words/phrases instead of individual characters
+                            yield f"data: {json.dumps({'content': content, 'type': 'chunk'})}\n\n"
+                            # Small delay between chunks for smooth streaming
+                            import asyncio
+                            await asyncio.sleep(0.05)  # 50ms delay between chunks for smooth streaming
+                    
+                    # Send final data with complete response and additional data
+                    yield f"data: {json.dumps({'content': '', 'type': 'complete', 'full_answer': full_answer, 'overall_missing_value_percentage': result.get('overall_missing_value_percentage', 0), 'duplicate_row_percentage': result.get('duplicate_row_percentage', 0), 'constant_column_percentage': result.get('constant_column_percentage', 0), 'mixed_type_column_percentage': result.get('mixed_type_column_percentage', 0)})}\n\n"
+                
+                return StreamingResponse(
+                    generate_stream(), 
+                    media_type="text/event-stream",
+                    headers={
+                        "Cache-Control": "no-cache",
+                        "Connection": "keep-alive",
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Headers": "Cache-Control"
+                    }
+                )
             else:
                 answer = f"OpenAI API key not set. Raw data: {result}"
-            
-            # Return both the narrative answer and the raw data for percentages
-            return {
-                "answer": answer,
-                "overall_missing_value_percentage": result.get("overall_missing_value_percentage", 0),
-                "duplicate_row_percentage": result.get("duplicate_row_percentage", 0),
-                "constant_column_percentage": result.get("constant_column_percentage", 0),
-                "mixed_type_column_percentage": result.get("mixed_type_column_percentage", 0)
-            }
+                return QAResponse(answer=answer)
             
         elif question == "check cardinality":
             result = check_cardinality(data_df)
             
-            # Send raw results to OpenAI for narrative
+            # Send raw results to OpenAI for narrative with streaming
             api_key = os.getenv("OPENAI_API_KEY")
             if api_key:
                 client = OpenAI(api_key=api_key)
@@ -370,23 +409,46 @@ async def file_qa(file_id: str, req: QARequest):
             3. Keep it concise but informative.
             Provide the response in plain text format (no markdown)."""
                 
-                resp = client.chat.completions.create(
+                # Use streaming for OpenAI response
+                stream = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
                     messages=[
                         {"role": "system", "content": "You are a helpful data analyst who explains technical concepts in simple terms. Provide responses in plain text without markdown formatting."},
                         {"role": "user", "content": prompt},
                     ],
                     temperature=0.7,
+                    stream=True
                 )
-                answer = resp.choices[0].message.content.strip()
+                
+                async def generate_stream():
+                    full_answer = ""
+                    for chunk in stream:
+                        if chunk.choices[0].delta.content:
+                            content = chunk.choices[0].delta.content
+                            full_answer += content
+                            
+                            # Send content as words/phrases instead of individual characters
+                            yield f"data: {json.dumps({'content': content, 'type': 'chunk'})}\n\n"
+                            # Small delay between chunks for smooth streaming
+                            import asyncio
+                            await asyncio.sleep(0.05)  # 50ms delay between chunks for smooth streaming
+                    
+                    # Send final data with complete response and additional data
+                    yield f"data: {json.dumps({'content': '', 'type': 'complete', 'full_answer': full_answer, 'cardinality_data': result})}\n\n"
+                
+                return StreamingResponse(
+                    generate_stream(), 
+                    media_type="text/event-stream",
+                    headers={
+                        "Cache-Control": "no-cache",
+                        "Connection": "keep-alive",
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Headers": "Cache-Control"
+                    }
+                )
             else:
                 answer = f"OpenAI API key not set. Raw data: {result}"
-            
-            # Return both the narrative answer and the raw cardinality data
-            return {
-                "answer": answer,
-                "cardinality_data": result
-            }
+                return QAResponse(answer=answer)
             
         elif question == "perform eda":
             # Run all core analysis steps
@@ -443,7 +505,7 @@ async def file_qa(file_id: str, req: QARequest):
             except Exception as e:
                 analysis_results["column_recommendations"] = {"error": str(e)}
             
-            # Send all results to OpenAI for narrative
+            # Send all results to OpenAI for narrative with streaming
             api_key = os.getenv("OPENAI_API_KEY")
             if api_key:
                 client = OpenAI(api_key=api_key)
@@ -466,23 +528,46 @@ async def file_qa(file_id: str, req: QARequest):
 
                 Provide the response in plain text format (no markdown)."""
                 
-                resp = client.chat.completions.create(
+                # Use streaming for OpenAI response
+                stream = client.chat.completions.create(
                     model=os.getenv("MODEL", "gpt-4o"),
                     messages=[
                         {"role": "system", "content": "You are a helpful data analyst who explains technical concepts in simple terms. Provide responses in plain text without markdown formatting."},
                         {"role": "user", "content": prompt},
                     ],
                     temperature=0.7,
+                    stream=True
                 )
-                answer = resp.choices[0].message.content.strip()
+                
+                async def generate_stream():
+                    full_answer = ""
+                    for chunk in stream:
+                        if chunk.choices[0].delta.content:
+                            content = chunk.choices[0].delta.content
+                            full_answer += content
+                            
+                            # Send content as words/phrases instead of individual characters
+                            yield f"data: {json.dumps({'content': content, 'type': 'chunk'})}\n\n"
+                            # Small delay between chunks for smooth streaming
+                            import asyncio
+                            await asyncio.sleep(0.05)  # 50ms delay between chunks for smooth streaming
+                    
+                    # Send final data with complete response and additional data
+                    yield f"data: {json.dumps({'content': '', 'type': 'complete', 'full_answer': full_answer, 'eda_data': analysis_results})}\n\n"
+                
+                return StreamingResponse(
+                    generate_stream(), 
+                    media_type="text/event-stream",
+                    headers={
+                        "Cache-Control": "no-cache",
+                        "Connection": "keep-alive",
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Headers": "Cache-Control"
+                    }
+                )
             else:
                 answer = f"OpenAI API key not set. Raw data: {analysis_results}"
-            
-            # Return both the narrative answer and the raw EDA data
-            return {
-                "answer": answer,
-                "eda_data": analysis_results
-            }
+                return QAResponse(answer=answer)
         
         else:
             # Fallback to OpenAI for other questions
@@ -518,14 +603,13 @@ async def file_qa(file_id: str, req: QARequest):
                         if chunk.choices[0].delta.content:
                             content = chunk.choices[0].delta.content
                             full_answer += content
-                            print(f"Backend sending chunk: '{content}' (length: {len(content)})")
+                            # print(f"Backend sending chunk: '{content}' (length: {len(content)})")
                             
-                            # Send each character individually as JSON
-                            for char in content:
-                                yield f"data: {json.dumps({'content': char, 'type': 'chunk'})}\n\n"
-                                # Small delay between characters for smooth streaming
-                                import asyncio
-                                await asyncio.sleep(1)  # 100ms delay between characters for more visible streaming
+                            # Send content as words/phrases instead of individual characters
+                            yield f"data: {json.dumps({'content': content, 'type': 'chunk'})}\n\n"
+                            # Small delay between chunks for smooth streaming
+                            import asyncio
+                            await asyncio.sleep(0.05)  # 50ms delay between chunks for smooth streaming
                     
                     # Send final data with complete response
                     yield f"data: {json.dumps({'content': '', 'type': 'complete', 'full_answer': full_answer})}\n\n"

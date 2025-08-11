@@ -208,43 +208,177 @@ def analyze_correlations(df: pd.DataFrame) -> dict:
     return numeric_df.corr().round(2).replace({np.nan: None}).to_dict()
 
 def check_datetime_features(df: pd.DataFrame) -> dict:
+    """
+    Intelligently detect datetime columns with stricter validation.
+    Only considers columns that are likely to be actual datetime data.
+    """
     datetime_analysis = {}
+    
     for col in df.columns:
         try:
+            # Skip columns that are clearly numeric IDs or other non-datetime data
+            if pd.api.types.is_numeric_dtype(df[col]):
+                # Only check numeric columns if they have reasonable datetime-like values
+                sample_values = df[col].dropna().head(10)
+                if len(sample_values) > 0:
+                    # Check if values are in reasonable datetime ranges
+                    min_val = sample_values.min()
+                    max_val = sample_values.max()
+                    
+                    # Skip if values are too small (likely IDs) or too large (likely timestamps)
+                    if min_val < 1000 or max_val > 9999999999999:  # Reasonable datetime range
+                        continue
+            
+            # Try to parse as datetime
             series = pd.to_datetime(df[col], errors='coerce', infer_datetime_format=True)
-            if series.notnull().sum() > 0:
-                datetime_analysis[col] = {
-                    "min": str(series.min()),
-                    "max": str(series.max()),
-                    "missing_dates": int(series.isnull().sum())
-                }
+            
+            # Only consider it a datetime column if:
+            # 1. At least 50% of values are valid dates
+            # 2. The dates are in a reasonable range (not epoch timestamps)
+            # 3. The column name suggests it might be a date/time
+            valid_dates = series.notnull().sum()
+            total_values = len(series)
+            
+            if valid_dates > 0 and valid_dates / total_values >= 0.5:  # At least 50% valid
+                min_date = series.min()
+                max_date = series.max()
+                
+                # Check if dates are in reasonable range (not epoch timestamps)
+                if (min_date.year >= 1900 and max_date.year <= 2100 and 
+                    (max_date - min_date).days > 0):  # At least 1 day difference
+                    
+                    # Additional check: column name suggests datetime
+                    datetime_keywords = ['date', 'time', 'created', 'updated', 'join', 'start', 'end', 'birth', 'hire']
+                    is_datetime_likely = any(keyword in col.lower() for keyword in datetime_keywords)
+                    
+                    # If column name doesn't suggest datetime, require higher validation
+                    if is_datetime_likely or (max_date - min_date).days >= 30:  # At least 30 days range
+                        datetime_analysis[col] = {
+                            "min": str(min_date),
+                            "max": str(max_date),
+                            "missing_dates": int(series.isnull().sum()),
+                            "count": int(valid_dates)
+                        }
+                        
         except Exception:
-            datetime_analysis[col] = {"error": "datetime parsing failed"}
+            # Silently skip columns that fail datetime parsing
+            continue
+    
     return datetime_analysis
 
 def detect_ids_and_indexes(df: pd.DataFrame) -> dict:
     return {col: True for col in df.columns if df[col].is_unique}
 
 def infer_target_column(df: pd.DataFrame) -> dict:
-    possible_targets = [col for col in df.columns if 'target' in col.lower() or 'label' in col.lower()]
+    """
+    Intelligently infer potential target variables based on data characteristics:
+    1. Explicit target/label columns
+    2. Numeric columns with good distribution for regression
+    3. Categorical columns with reasonable cardinality for classification
+    4. Columns with high correlation to other features
+    """
     target_analysis = {}
+    
+    # Strategy 1: Explicit target/label columns
+    explicit_targets = [col for col in df.columns if 'target' in col.lower() or 'label' in col.lower()]
+    
+    # Strategy 2: Analyze numeric columns for regression targets
+    numeric_cols = [col for col in df.columns if pd.api.types.is_numeric_dtype(df[col]) and not pd.api.types.is_bool_dtype(df[col])]
+    
+    # Strategy 3: Analyze categorical columns for classification targets
+    categorical_cols = [col for col in df.columns if not pd.api.types.is_numeric_dtype(df[col]) or pd.api.types.is_bool_dtype(df[col])]
+    
+    # Strategy 4: Find columns with high correlation to other features (potential targets)
+    correlation_targets = []
+    if len(numeric_cols) > 1:
+        try:
+            corr_matrix = df[numeric_cols].corr()
+            # Find columns that are highly correlated with many other columns (potential targets)
+            for col in numeric_cols:
+                correlations = corr_matrix[col].abs().drop(col)
+                if len(correlations) > 0 and correlations.mean() > 0.3:  # Average correlation > 0.3
+                    correlation_targets.append(col)
+        except:
+            pass
+    
+    # Combine all potential targets, prioritizing explicit ones
+    possible_targets = explicit_targets + correlation_targets
+    
+    # If no explicit targets found, add best numeric and categorical candidates
+    if not possible_targets:
+        # Add best numeric column (one with good distribution)
+        if numeric_cols:
+            best_numeric = None
+            best_score = -1
+            for col in numeric_cols:
+                try:
+                    series = df[col].dropna()
+                    if len(series) > 10:  # Need sufficient data
+                        # Score based on distribution quality (not too skewed, good range)
+                        skewness = abs(series.skew())
+                        range_ratio = (series.max() - series.min()) / series.mean() if series.mean() != 0 else 0
+                        score = range_ratio / (1 + skewness)  # Higher range, lower skew = better
+                        if score > best_score:
+                            best_score = score
+                            best_numeric = col
+                except:
+                    continue
+            if best_numeric:
+                possible_targets.append(best_numeric)
+        
+        # Add best categorical column (reasonable cardinality)
+        if categorical_cols:
+            best_categorical = None
+            best_score = -1
+            for col in categorical_cols:
+                try:
+                    unique_count = df[col].nunique()
+                    total_count = len(df[col].dropna())
+                    if 2 <= unique_count <= 50 and total_count > 10:  # Reasonable cardinality
+                        # Score based on balance (not too many missing, good distribution)
+                        missing_ratio = df[col].isna().sum() / len(df)
+                        balance_score = 1 - missing_ratio
+                        if balance_score > best_score:
+                            best_score = balance_score
+                            best_categorical = col
+                except:
+                    continue
+            if best_categorical:
+                possible_targets.append(best_categorical)
+    
+    # Remove duplicates while preserving order
+    seen = set()
+    unique_targets = []
     for col in possible_targets:
+        if col not in seen:
+            seen.add(col)
+            unique_targets.append(col)
+    
+    # Analyze each potential target
+    for col in unique_targets:
         try:
             if pd.api.types.is_numeric_dtype(df[col]) and not pd.api.types.is_bool_dtype(df[col]):
+                series = df[col].dropna()
                 target_analysis[col] = {
                     "type": "regression",
-                    "min": float(df[col].min()),
-                    "max": float(df[col].max()),
-                    "mean": float(df[col].mean())
+                    "min": float(series.min()),
+                    "max": float(series.max()),
+                    "mean": float(series.mean()),
+                    "std": float(series.std()),
+                    "missing_pct": float(df[col].isna().sum() / len(df) * 100)
                 }
             else:
-                counts = df[col].dropna().astype(str).value_counts()
+                series = df[col].dropna()
+                counts = series.astype(str).value_counts()
                 target_analysis[col] = {
                     "type": "classification",
+                    "unique_classes": int(series.nunique()),
+                    "missing_pct": float(df[col].isna().sum() / len(df) * 100),
                     "class_counts": counts.to_dict()
                 }
-        except Exception:
-            target_analysis[col] = {"error": "target analysis failed"}
+        except Exception as e:
+            target_analysis[col] = {"error": f"target analysis failed: {str(e)}"}
+    
     return target_analysis
 
 def generate_column_recommendations(df: pd.DataFrame) -> dict:
